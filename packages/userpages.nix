@@ -19,4 +19,5 @@ stdenv.mkDerivation rec {
     install -Dm755 -t $out/bin userpages
     runHook postInstall
   '';
+  meta.mainProgram = pname;
 }
