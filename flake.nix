@@ -12,7 +12,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
     aurora-kernel = {
-      url = "github:omacom/linux-aurora/aurora-2026.10.17.20";
+      url = "github:omacom/linux-aurora";
       flake = false;
     };
     treefmt-nix = {
