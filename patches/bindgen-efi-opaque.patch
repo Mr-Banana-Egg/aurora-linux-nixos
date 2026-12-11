@@ -1,0 +1,9 @@
+--- a/rust/bindgen_parameters	2026-12-11 09:06:46.114192792 +0400
++++ b/rust/bindgen_parameters	2026-12-11 09:06:46.134192568 +0400
+@@ -84,3 +84,6 @@
+ # Structs should implement `Zeroable` when all of their fields do.
+ --with-derive-custom-struct .*=MaybeZeroable
+ --with-derive-custom-union .*=MaybeZeroable
++
++# bindgen drops efi_guid_t typedef __aligned(4)
++--opaque-type efi_signature_data_t

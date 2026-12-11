@@ -20,16 +20,34 @@ let
       lib,
       fetchFromGitHub,
       buildLinux,
+      runCommand,
       ...
     }:
+    let
+      # bindgen drops efi_guid_t's typedef __aligned(__alignof__(u32)):
+      # Rust align 1 vs C align 4 -> E0080 overflow in bindings_generated.rs
+      # layout assert for efi_signature_data_t. Make it opaque so bindgen
+      # takes size/align from clang. Generated against the pinned src.
+      bindgenEfiOpaque = runCommand "bindgen-efi-opaque.patch" { } ''
+        mkdir -p a/rust b/rust
+        cp ${aurora-kernel}/rust/bindgen_parameters a/rust/
+        cp ${aurora-kernel}/rust/bindgen_parameters b/rust/
+        chmod u+w b/rust/bindgen_parameters
+        if ! grep -q 'opaque-type efi_signature_data_t' b/rust/bindgen_parameters; then
+          printf '\n# bindgen drops efi_guid_t typedef __aligned(4)\n--opaque-type efi_signature_data_t\n' \
+            >> b/rust/bindgen_parameters
+        fi
+        diff -u a/rust/bindgen_parameters b/rust/bindgen_parameters > $out || true
+      '';
+    in
     buildLinux (
       lib.recursiveUpdate rec {
         inherit stdenv lib;
 
         pname = "linux-asahi";
-        version = "7.1.12";
+        version = "7.3.0";
         modDirVersion = version;
-        extraMeta.branch = "7.1";
+        extraMeta.branch = "7.3";
 
         # fail the build if a requested option is dropped
         ignoreConfigErrors = false;
@@ -70,6 +88,10 @@ let
               ARM64_USER4K_EXPERIMENTAL = yes;
             };
             features.rust = true;
+          }
+          {
+            name = "bindgen-efi-opaque";
+            patch = bindgenEfiOpaque;
           }
         ]
         ++ _kernelPatches;
